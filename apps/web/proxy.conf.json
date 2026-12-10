@@ -1,0 +1,4 @@
+{
+  "/api/polls": { "target": "http://localhost:8080", "secure": false },
+  "/api/comments": { "target": "http://localhost:3333", "secure": false }
+}

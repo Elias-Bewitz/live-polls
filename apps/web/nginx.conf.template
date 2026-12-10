@@ -1,0 +1,19 @@
+# Rendered by the nginx image's envsubst step at container start.
+# POLL_API_URL / COMMENT_API_URL point at the backends (e.g. k8s Service DNS names).
+# If you route /api/* with an Ingress instead, these blocks are simply never hit.
+server {
+    listen 8080;
+    root /usr/share/nginx/html;
+
+    location /api/polls {
+        proxy_pass ${POLL_API_URL};
+    }
+
+    location /api/comments {
+        proxy_pass ${COMMENT_API_URL};
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

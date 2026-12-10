@@ -1,0 +1,25 @@
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+
+spring:
+  application:
+    name: poll-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/polls}
+    username: ${DB_USER:polls}
+    password: ${DB_PASSWORD:polls}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

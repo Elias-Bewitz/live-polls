@@ -1,0 +1,45 @@
+# Local dev:        docker compose up -d postgres   (then run apps with nx)
+# Full stack test:  npx nx run-many -t build prune && docker compose --profile full up --build
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./tools/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'postgres']
+      interval: 2s
+      retries: 20
+
+  poll-api:
+    profiles: [full]
+    build: apps/poll-api
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/polls
+      DB_USER: polls
+      DB_PASSWORD: polls
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  comment-api:
+    profiles: [full]
+    build: apps/comment-api
+    environment:
+      DATABASE_URL: postgres://comments:comments@postgres:5432/comments
+      POLL_API_URL: http://poll-api:8080
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  web:
+    profiles: [full]
+    build: apps/web
+    ports:
+      - '8080:8080'
+    depends_on: [poll-api, comment-api]
+
+volumes:
+  pgdata:
